@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+.next/
+out/
+build/
+dist/
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/debug/
+mobile/android/app/profile/
+mobile/android/app/release/
+*.apk
+*.aab
+*.ipa
+
+# Environment & Secrets (STRICT ANTI-LEAK)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.crt
+*secret*
+*credential*
+service-account*.json
+
+# Vercel & IDE
+.vercel/
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# Block internal markdown / documentation files from accidental push
+*.md
+!/README.md
