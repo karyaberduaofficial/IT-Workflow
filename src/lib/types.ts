@@ -21,6 +21,8 @@ export type NavSection =
   | "client_portal"
   | "maintenance"
   | "ipam"
+  | "google_hub"
+  | "ops_advanced"
   | "executive"
   | "msp"
   | "personal"
@@ -211,7 +213,7 @@ export const ROLES: RoleMeta[] = [
     shortLabel: "SysAdmin",
     personaName: "Dimas Pratama",
     defaultSection: "topology",
-    allowedSections: ["topology", "racks", "ipam", "observability", "iot", "helpdesk", "maintenance", "governance"],
+    allowedSections: ["topology", "racks", "ipam", "observability", "iot", "helpdesk", "maintenance", "google_hub", "ops_advanced", "governance"],
     scopeSites: ["Kantor Pusat Jakarta", "Data Center Bekasi"],
     requires2FA: true,
   },
@@ -221,7 +223,7 @@ export const ROLES: RoleMeta[] = [
     shortLabel: "DevOps",
     personaName: "Rizal Pratama",
     defaultSection: "observability",
-    allowedSections: ["observability", "topology", "iot", "helpdesk", "maintenance", "governance"],
+    allowedSections: ["observability", "topology", "iot", "helpdesk", "maintenance", "google_hub", "ops_advanced", "governance"],
     scopeSites: ["Cluster Produksi JKT", "Staging"],
     requires2FA: true,
   },
@@ -231,7 +233,7 @@ export const ROLES: RoleMeta[] = [
     shortLabel: "IT Support",
     personaName: "Budi Santoso",
     defaultSection: "helpdesk",
-    allowedSections: ["helpdesk", "client_portal", "racks", "maintenance", "governance"],
+    allowedSections: ["helpdesk", "client_portal", "racks", "maintenance", "google_hub", "ops_advanced", "governance"],
     scopeSites: ["Kantor Pusat Jakarta"],
     requires2FA: false,
   },
@@ -241,7 +243,7 @@ export const ROLES: RoleMeta[] = [
     shortLabel: "Perawatan",
     personaName: "Andi Wijaya",
     defaultSection: "maintenance",
-    allowedSections: ["maintenance", "racks", "iot", "helpdesk", "governance"],
+    allowedSections: ["maintenance", "racks", "iot", "helpdesk", "google_hub", "ops_advanced", "governance"],
     scopeSites: ["Rack A & Rack B", "Gudang Sparepart"],
     requires2FA: false,
   },
@@ -251,17 +253,17 @@ export const ROLES: RoleMeta[] = [
     shortLabel: "Manajemen",
     personaName: "Anindya Putra",
     defaultSection: "executive",
-    allowedSections: ["executive", "observability", "topology", "msp", "governance"],
+    allowedSections: ["executive", "observability", "topology", "msp", "google_hub", "ops_advanced", "governance"],
     scopeSites: ["Seluruh Cabang"],
     requires2FA: true,
   },
   {
     id: "client",
-    label: "Client / Karyawan Non-IT",
-    shortLabel: "Client",
+    label: "Pelanggan / Client Non-IT",
+    shortLabel: "Pelanggan",
     personaName: "Rina Putri (Finance)",
     defaultSection: "client_portal",
-    allowedSections: ["client_portal"],
+    allowedSections: ["client_portal", "google_hub"],
     scopeSites: ["Lantai 3 Finance"],
     requires2FA: false,
   },
@@ -271,7 +273,7 @@ export const ROLES: RoleMeta[] = [
     shortLabel: "Individu",
     personaName: "Adam (Solo Workspace)",
     defaultSection: "personal",
-    allowedSections: ["personal", "topology", "observability", "iot", "governance"],
+    allowedSections: ["personal", "topology", "observability", "iot", "google_hub", "governance"],
     scopeSites: ["Homelab & VPS Pribadi"],
     requires2FA: false,
   },
@@ -281,7 +283,7 @@ export const ROLES: RoleMeta[] = [
     shortLabel: "MSP",
     personaName: "Karya Berdua NOC",
     defaultSection: "msp",
-    allowedSections: ["msp", "executive", "topology", "racks", "observability", "iot", "helpdesk", "maintenance", "ipam", "governance"],
+    allowedSections: ["msp", "executive", "topology", "racks", "observability", "iot", "helpdesk", "maintenance", "ipam", "google_hub", "ops_advanced", "governance"],
     scopeSites: ["12 Perusahaan Klien"],
     requires2FA: true,
   },

@@ -15,7 +15,9 @@ import {
   MspPortfolioView,
   PersonalHomelabView,
 } from "@/components/views/ExecutiveMspGovView";
+import { GoogleWorkspaceHubView, OpsAdvancedV3View } from "@/components/views/GoogleAndOpsV3View";
 import { useNusaOpsRealtime } from "@/hooks/useNusaOpsRealtime";
+import { loadSession } from "@/lib/nusaops-v3-data";
 import { ROLES, type NavSection, type UserRole } from "@/lib/types";
 
 function WorkspaceInner() {
@@ -31,9 +33,15 @@ function WorkspaceInner() {
   const [searchQuery, setSearchQuery] = useState("");
   const [stepUp, setStepUp] = useState<StepUpRequest | null>(null);
   const [toast, setToast] = useState<ToastItem | null>(null);
+  const [googleEmail, setGoogleEmail] = useState("karyaberdua.official@gmail.com");
 
   const rt = useNusaOpsRealtime();
   const roleMeta = ROLES.find((r) => r.id === role) ?? ROLES[0];
+
+  useEffect(() => {
+    const sess = loadSession();
+    if (sess?.email) setGoogleEmail(sess.email);
+  }, []);
 
   const notify = (message: string, undoLabel?: string, onUndo?: () => void) => {
     setToast({ id: String(Date.now()), message, undoLabel, onUndo });
@@ -276,6 +284,18 @@ function WorkspaceInner() {
 
             {section === "personal" ? (
               <PersonalHomelabView nodes={rt.state.ciNodes} relays={rt.state.iotRelays} />
+            ) : null}
+
+            {section === "google_hub" ? (
+              <GoogleWorkspaceHubView
+                actorName={roleMeta.personaName}
+                googleEmail={googleEmail}
+                onNotify={(m) => notify(m)}
+              />
+            ) : null}
+
+            {section === "ops_advanced" ? (
+              <OpsAdvancedV3View onNotify={(m) => notify(m)} />
             ) : null}
 
             {section === "governance" ? (

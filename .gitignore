@@ -44,6 +44,7 @@ service-account*.json
 .DS_Store
 Thumbs.db
 
-# Block internal markdown / documentation files from accidental push
+# Block internal markdown / documentation files and local Figma plugin from accidental push
 *.md
 !/README.md
+figma-plugin/

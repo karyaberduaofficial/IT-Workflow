@@ -5,12 +5,14 @@ import Link from "next/link";
 import {
   Activity,
   Building2,
+  CalendarClock,
   Cpu,
   Download,
   HardDrive,
   Headphones,
   Home,
   LayoutGrid,
+  LogIn,
   Menu,
   Moon,
   Network,
@@ -18,6 +20,7 @@ import {
   PanelLeftOpen,
   Radio,
   Search,
+  ShieldAlert,
   ShieldCheck,
   Sun,
   TrendingUp,
@@ -46,6 +49,8 @@ const NAV_ITEMS: NavDef[] = [
   { id: "iot", label: "IoT & Aturan Otomasi", group: "Monitoring & IoT", icon: Cpu },
   { id: "helpdesk", label: "Helpdesk & SLA", group: "Operasional", icon: Headphones },
   { id: "maintenance", label: "Perawatan & Sparepart", group: "Operasional", icon: Wrench },
+  { id: "ops_advanced", label: "War Room, HR & Vendor", group: "Operasional", icon: ShieldAlert },
+  { id: "google_hub", label: "Ekosistem Google Hub", group: "Integrasi Google", icon: CalendarClock },
   { id: "governance", label: "Profil, Role & Audit", group: "Tata Kelola", icon: ShieldCheck },
 ];
 
@@ -142,7 +147,7 @@ export function AppShell({
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold text-white tracking-tight">NusaOps</div>
                   <div className="truncate text-[10.5px] text-slate-400">
-                    {activeTenant?.code?.toUpperCase() ?? "JKT-HQ"} • v2.0
+                    {activeTenant?.code?.toUpperCase() ?? "JKT-HQ"} • v3.0
                   </div>
                 </div>
               ) : null}
@@ -195,8 +200,22 @@ export function AppShell({
 
           <div className="border-t border-slate-800 p-2.5 space-y-2">
             <Link
+              href="/"
+              className="flex items-center justify-center gap-2 rounded-md border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-slate-800"
+            >
+              <Home className="h-3.5 w-3.5 shrink-0" />
+              {!collapsed ? <span>Beranda Pelanggan</span> : null}
+            </Link>
+            <Link
+              href="/login"
+              className="flex items-center justify-center gap-2 rounded-md border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-slate-800"
+            >
+              <LogIn className="h-3.5 w-3.5 shrink-0" />
+              {!collapsed ? <span>Auto-Login / Ganti Akun</span> : null}
+            </Link>
+            <Link
               href="/download"
-              className="flex items-center justify-center gap-2 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-semibold text-blue-300 hover:bg-slate-800"
+              className="flex items-center justify-center gap-2 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-blue-300 hover:bg-slate-800"
             >
               <Download className="h-3.5 w-3.5 shrink-0" />
               {!collapsed ? <span>Unduh App Mobile</span> : null}
