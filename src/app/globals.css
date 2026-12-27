@@ -89,15 +89,177 @@ dialog::backdrop {
     var(--bg-subtle) 75%
   );
   background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-preference) {
   .skeleton-shimmer {
-    animation: none;
+    animation: shimmer 1.4s ease-in-out infinite;
   }
-  * {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+}
+
+/* Modern Web Guidance: GPU-composited Scroll Progress Indicator & Scroll-Driven Entry Animations */
+.scroll-progress-beam {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #1d4ed8 0%, #06b6d4 52%, #10b981 100%);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@keyframes nusa-grow-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes nusa-scroll-rise {
+  from {
+    opacity: 0.08;
+    transform: translate3d(0, 44px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nusa-scroll-left {
+  from {
+    opacity: 0.08;
+    transform: translate3d(-46px, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nusa-scroll-right {
+  from {
+    opacity: 0.08;
+    transform: translate3d(46px, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nusa-scroll-scale {
+  from {
+    opacity: 0.1;
+    transform: translate3d(0, 38px, 0) scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nusa-orbital-left {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  to {
+    transform: translate3d(-26px, -48px, 0) rotate(-7deg);
+  }
+}
+
+@keyframes nusa-orbital-right {
+  from {
+    transform: translate3d(0, 0, 0) rotate(3deg);
+  }
+  to {
+    transform: translate3d(26px, -48px, 0) rotate(7deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress-beam {
+      animation: nusa-grow-progress auto linear;
+      animation-timeline: scroll(root);
+    }
+
+    .orbital-parallax-left {
+      animation: nusa-orbital-left auto linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 620px;
+    }
+
+    .orbital-parallax-right {
+      animation: nusa-orbital-right auto linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 620px;
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .scroll-rise {
+      animation: nusa-scroll-rise auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 52%;
+    }
+
+    .scroll-from-left {
+      animation: nusa-scroll-left auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 54%;
+    }
+
+    .scroll-from-right {
+      animation: nusa-scroll-right auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 54%;
+    }
+
+    .scroll-scale-up {
+      animation: nusa-scroll-scale auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 56%;
+    }
+
+    .scroll-stagger-1 {
+      animation: nusa-scroll-scale auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 44%;
+    }
+
+    .scroll-stagger-2 {
+      animation: nusa-scroll-scale auto linear both;
+      animation-timeline: view();
+      animation-range: entry 6% entry 52%;
+    }
+
+    .scroll-stagger-3 {
+      animation: nusa-scroll-scale auto linear both;
+      animation-timeline: view();
+      animation-range: entry 12% entry 60%;
+    }
+  }
+
+  /* Graceful IntersectionObserver fallback ONLY when native scroll-driven animations aren't supported */
+  .io-fallback-ready [data-scroll-anim] {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .io-fallback-ready [data-scroll-anim="left"] {
+    transform: translate3d(-36px, 0, 0);
+  }
+  .io-fallback-ready [data-scroll-anim="right"] {
+    transform: translate3d(36px, 0, 0);
+  }
+  .io-fallback-ready [data-scroll-anim].is-in-view {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }

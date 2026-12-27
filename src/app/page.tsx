@@ -90,9 +90,59 @@ export default function CustomerDashboardHomePage() {
   const [bookingDone, setBookingDone] = useState(false);
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const progressRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setSession(loadSession());
+  }, []);
+
+  // Fallback for browsers without native CSS Scroll-Driven Animations (Modern Web Guidance)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+
+    const supportsScroll = typeof CSS !== "undefined" && CSS.supports("animation-timeline", "scroll()");
+    const supportsView =
+      typeof CSS !== "undefined" &&
+      CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
+
+    let onScroll: (() => void) | null = null;
+    if (!supportsScroll && progressRef.current) {
+      onScroll = () => {
+        const el = progressRef.current;
+        if (!el) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        el.style.transform = `scaleX(${pct})`;
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    let observer: IntersectionObserver | null = null;
+    if (!supportsView) {
+      document.documentElement.classList.add("io-fallback-ready");
+      const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-scroll-anim]"));
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-in-view");
+            } else if (entry.boundingClientRect.top > window.innerHeight) {
+              entry.target.classList.remove("is-in-view");
+            }
+          }
+        },
+        { threshold: 0.12 }
+      );
+      targets.forEach((el) => observer?.observe(el));
+    }
+
+    return () => {
+      if (onScroll) window.removeEventListener("scroll", onScroll);
+      if (observer) observer.disconnect();
+      document.documentElement.classList.remove("io-fallback-ready");
+    };
   }, []);
 
   useEffect(() => {
@@ -144,6 +194,9 @@ export default function CustomerDashboardHomePage() {
 
   return (
     <div className="min-h-screen bg-white text-[#0D1219] selection:bg-blue-600 selection:text-white">
+      {/* Scroll Progress Indicator (Native CSS scroll(root) + fallback) */}
+      <div ref={progressRef} className="scroll-progress-beam" aria-hidden="true" />
+
       {/* 0. TOP LIVE TELEMETRY & ANDROID APK STRIP */}
       <div className="bg-[#0D1219] px-4 py-2 text-center font-mono text-[11.5px] text-slate-300">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1">
@@ -229,9 +282,9 @@ export default function CustomerDashboardHomePage() {
         }}
       >
         <div className="relative mx-auto max-w-7xl">
-          {/* 4 Floating Orbital DevOps Cards (Desktop XL) */}
+          {/* 4 Floating Orbital DevOps Cards (Desktop XL) with Smooth Scroll Parallax */}
           <div className="pointer-events-none hidden xl:block">
-            <div className="absolute -left-2 top-2 w-56 -rotate-3 rounded-2xl border border-slate-800 bg-[#0D1219] p-3 text-white shadow-xl">
+            <div className="orbital-parallax-left absolute -left-2 top-2 w-56 -rotate-3 rounded-2xl border border-slate-800 bg-[#0D1219] p-3 text-white shadow-xl">
               <div className="rounded-xl border border-cyan-500/40 bg-gradient-to-br from-[#0B1C3A] to-[#083344] p-3 font-mono">
                 <div className="text-[9.5px] text-cyan-300">L1 • SENSOR IOT LIVE</div>
                 <div className="mt-1 text-lg font-black tabular-nums">26,4°C • 2,4 kW</div>
@@ -246,7 +299,7 @@ export default function CustomerDashboardHomePage() {
               </div>
             </div>
 
-            <div className="absolute left-6 bottom-0 w-56 rotate-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+            <div className="orbital-parallax-left absolute left-6 bottom-0 w-56 rotate-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
               <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 font-mono text-blue-950">
                 <div className="text-[9.5px] font-extrabold">L2 • KABEL QR #CBL-042</div>
                 <div className="mt-1 text-xs font-black">Switch P14 ↔ Dell R740</div>
@@ -261,7 +314,7 @@ export default function CustomerDashboardHomePage() {
               </div>
             </div>
 
-            <div className="absolute -right-2 top-2 w-56 rotate-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+            <div className="orbital-parallax-right absolute -right-2 top-2 w-56 rotate-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 font-mono">
                 <div className="text-[9.5px] font-extrabold text-emerald-700">KEANDALAN 90 HARI</div>
                 <div className="mt-1 text-xl font-black text-emerald-950 tabular-nums">99,94% SLA</div>
@@ -280,7 +333,7 @@ export default function CustomerDashboardHomePage() {
               </div>
             </div>
 
-            <div className="absolute right-6 bottom-0 w-56 -rotate-3 rounded-2xl border border-slate-800 bg-[#0D1219] p-3 text-white shadow-xl">
+            <div className="orbital-parallax-right absolute right-6 bottom-0 w-56 -rotate-3 rounded-2xl border border-slate-800 bg-[#0D1219] p-3 text-white shadow-xl">
               <div className="rounded-xl border border-emerald-500/40 bg-gradient-to-br from-emerald-950 to-blue-950 p-3">
                 <div className="font-mono text-[9.5px] text-emerald-300">GOOGLE WORKSPACE SYNC</div>
                 <div className="mt-1 text-xs font-extrabold">War Room Meet • 11:00 WIB</div>
@@ -301,9 +354,9 @@ export default function CustomerDashboardHomePage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/70 px-3.5 py-1 font-mono text-[11px] font-bold text-blue-700">
               <span>● ZERO-TRUST IT &amp; DEVOPS PLATFORM • AP-SOUTHEAST-1</span>
             </div>
-            <h1 className="mt-5 text-4xl font-black tracking-tight text-[#0D1219] sm:text-6xl leading-[1.08]">
+            <h1 className="mt-5 text-4xl font-black tracking-tight text-[#0D1219] sm:text-6xl leading-[1.12]">
               Tunjukkan kendali penuh{" "}
-              <span className="bg-gradient-to-r from-blue-700 via-cyan-500 to-emerald-500 bg-clip-text italic text-transparent">
+              <span className="inline-block bg-gradient-to-r from-blue-700 via-cyan-500 to-emerald-500 bg-clip-text pl-[0.04em] pr-[0.18em] pb-[0.06em] italic text-transparent">
                 DevOps
               </span>{" "}
               infrastruktur Anda
@@ -346,7 +399,7 @@ export default function CustomerDashboardHomePage() {
       <section id="showcase" className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-12 items-start">
           {/* Left Sticky Division Switcher */}
-          <aside className="lg:col-span-3 lg:sticky lg:top-24 space-y-2">
+          <aside data-scroll-anim="left" className="scroll-from-left lg:col-span-3 lg:sticky lg:top-24 space-y-2">
             <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-blue-700 pb-2">
               PILIH LAYANAN &amp; DIVISI
             </div>
@@ -376,7 +429,7 @@ export default function CustomerDashboardHomePage() {
           </aside>
 
           {/* Right Elevated App Window */}
-          <div className="lg:col-span-9 rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-[0_24px_56px_rgba(13,18,25,0.07)]">
+          <div data-scroll-anim="up" className="scroll-scale-up lg:col-span-9 rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-[0_24px_56px_rgba(13,18,25,0.07)]">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 font-mono text-[11.5px] text-slate-400">
               <span>nusaops.showcase // profil layanan terkelola &amp; bukti operasional</span>
               <span className="rounded-full bg-emerald-50 px-3 py-0.5 font-sans text-[11px] font-bold text-emerald-700">
@@ -667,7 +720,7 @@ export default function CustomerDashboardHomePage() {
         </div>
 
         {/* Floating Social-Proof Auto-Login Capsule */}
-        <div className="mx-auto mt-10 flex w-fit flex-wrap items-center justify-center gap-3 rounded-full border border-slate-200 bg-white py-2 pl-4 pr-2.5 shadow-[0_12px_30px_rgba(13,18,25,0.08)]">
+        <div data-scroll-anim="up" className="scroll-rise mx-auto mt-10 flex w-fit flex-wrap items-center justify-center gap-3 rounded-full border border-slate-200 bg-white py-2 pl-4 pr-2.5 shadow-[0_12px_30px_rgba(13,18,25,0.08)]">
           <div className="flex -space-x-2">
             {["SA", "DO", "HD", "CL"].map((c, idx) => (
               <span
@@ -692,7 +745,7 @@ export default function CustomerDashboardHomePage() {
       <section id="simulator" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left: Interactive 3-Scenario 6-Layer Simulator */}
-          <div className="rounded-3xl bg-[#0B1221] p-6 text-white lg:col-span-7 flex flex-col justify-between gap-4">
+          <div data-scroll-anim="left" className="scroll-from-left rounded-3xl bg-[#0B1221] p-6 text-white lg:col-span-7 flex flex-col justify-between gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="font-mono text-[10.5px] font-extrabold text-sky-400">SIMULATOR INTERAKTIF PELANGGAN</div>
@@ -759,7 +812,7 @@ export default function CustomerDashboardHomePage() {
           </div>
 
           {/* Right: Live Cost Estimator + Instant Meet Booking */}
-          <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 lg:col-span-5 flex flex-col justify-between gap-4">
+          <div data-scroll-anim="right" className="scroll-from-right rounded-3xl border border-slate-200 bg-slate-50/70 p-6 lg:col-span-5 flex flex-col justify-between gap-4">
             <div>
               <div className="font-mono text-[10.5px] font-extrabold text-blue-700">KALKULATOR ESTIMASI PAKET</div>
               <h3 className="mt-1 text-lg font-black">Sesuaikan Skala Aset &amp; Sensor Kantor Anda</h3>
@@ -809,23 +862,26 @@ export default function CustomerDashboardHomePage() {
       </section>
 
       {/* 4. DARK PAIN-POINT BAND WITH 6 TACTILE TILTED STICKY NOTES + CURVED WHITE SHEET */}
-      <section className="bg-[#0D1219] pt-16 text-white">
+      <section className="bg-[#0D1219] pt-16 text-white overflow-x-clip">
         <div className="mx-auto max-w-6xl px-4 text-center">
-          <h2 className="text-3xl font-black tracking-tight sm:text-5xl">
-            Mengelola IT kantor itu sudah cukup rumit...
-          </h2>
-          <p className="mt-3 text-sm text-slate-400 sm:text-base">
-            Klik catatan di bawah — biar NusaOps &amp; ekosistem Google Workspace yang membereskannya untuk Anda
-          </p>
+          <div data-scroll-anim="up" className="scroll-rise">
+            <h2 className="text-3xl font-black tracking-tight sm:text-5xl">
+              Mengelola IT kantor itu sudah cukup rumit...
+            </h2>
+            <p className="mt-3 text-sm text-slate-400 sm:text-base">
+              Klik catatan di bawah — biar NusaOps &amp; ekosistem Google Workspace yang membereskannya untuk Anda
+            </p>
+          </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {PAIN_NOTES.map((note) => (
+            {PAIN_NOTES.map((note, idx) => (
               <button
                 key={note.id}
                 type="button"
+                data-scroll-anim="up"
                 onClick={() => setActiveNote(note)}
                 style={{ backgroundColor: note.bg }}
-                className={`${note.rot} rounded-md p-5 text-left text-sm font-bold leading-relaxed text-slate-900 shadow-2xl transition hover:scale-[1.03] hover:rotate-0 ${
+                className={`${idx % 3 === 0 ? "scroll-stagger-1" : idx % 3 === 1 ? "scroll-stagger-2" : "scroll-stagger-3"} ${note.rot} rounded-md p-5 text-left text-sm font-bold leading-relaxed text-slate-900 shadow-2xl transition hover:scale-[1.03] hover:rotate-0 ${
                   activeNote.id === note.id ? "ring-4 ring-white/80" : ""
                 }`}
               >
@@ -834,14 +890,14 @@ export default function CustomerDashboardHomePage() {
             ))}
           </div>
 
-          <div className="mx-auto mt-8 max-w-2xl rounded-full border border-emerald-500/40 bg-emerald-500/15 px-5 py-2.5 text-xs font-semibold text-emerald-200">
+          <div data-scroll-anim="up" className="scroll-rise mx-auto mt-8 max-w-2xl rounded-full border border-emerald-500/40 bg-emerald-500/15 px-5 py-2.5 text-xs font-semibold text-emerald-200">
             <Sparkles className="mr-1.5 inline h-4 w-4 text-emerald-400" />
             {activeNote.fix}
           </div>
         </div>
 
         {/* Rising Curved White Sheet */}
-        <div className="mt-14 rounded-t-[40px] bg-white px-4 py-16 text-[#0D1219] sm:px-8">
+        <div data-scroll-anim="up" className="scroll-rise mt-14 rounded-t-[40px] bg-white px-4 py-16 text-[#0D1219] sm:px-8">
           <div className="mx-auto max-w-5xl">
             <h2 className="text-center text-2xl font-black tracking-tight sm:text-4xl leading-tight">
               Platform lain hanya memberi tiket kosong.
@@ -888,15 +944,15 @@ export default function CustomerDashboardHomePage() {
       </section>
 
       {/* 5. DARK ALTERNATING 4-ROW ATMOSPHERIC FEATURE SHOWCASE */}
-      <section id="google-ops" className="bg-[#0D1219] px-4 py-16 text-white sm:px-8">
+      <section id="google-ops" className="bg-[#0D1219] px-4 py-16 text-white sm:px-8 overflow-x-clip">
         <div className="mx-auto max-w-6xl space-y-16">
-          <h2 className="text-center text-3xl font-black tracking-tight sm:text-5xl">
+          <h2 data-scroll-anim="up" className="scroll-rise text-center text-3xl font-black tracking-tight sm:text-5xl">
             Satu platform untuk semua yang tim IT &amp; pelanggan butuhkan
           </h2>
 
           {/* Row 1 */}
           <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div className="rounded-3xl bg-gradient-to-br from-sky-200 via-indigo-100 to-emerald-100 p-6 text-slate-900 space-y-3">
+            <div data-scroll-anim="left" className="scroll-from-left rounded-3xl bg-gradient-to-br from-sky-200 via-indigo-100 to-emerald-100 p-6 text-slate-900 space-y-3">
               <div className="rounded-2xl bg-[#0B1221] p-4 font-mono text-xs text-white shadow-xl">
                 <div className="text-[10px] text-cyan-300">LIVE 6-LAYER DEPENDENCY TRACE</div>
                 <div className="mt-1">L1 IoT (33.8°C) → L2 #CBL-042 → L4 Proxmox → L6 ERP</div>
@@ -912,10 +968,10 @@ export default function CustomerDashboardHomePage() {
                 </div>
               </div>
             </div>
-            <div>
+            <div data-scroll-anim="right" className="scroll-from-right">
               <h3 className="text-3xl font-black leading-tight sm:text-4xl">
                 Petakan seluruh 6 lapisan &amp;{" "}
-                <span className="bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">
+                <span className="inline-block bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text pr-[0.08em] pb-[0.04em] text-transparent">
                   Blast Radius
                 </span>{" "}
                 secara hidup
@@ -928,10 +984,10 @@ export default function CustomerDashboardHomePage() {
 
           {/* Row 2 */}
           <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div className="order-2 lg:order-1">
+            <div data-scroll-anim="left" className="scroll-from-left order-2 lg:order-1">
               <h3 className="text-3xl font-black leading-tight sm:text-4xl">
                 Jadwal &amp; laporan mengalir otomatis ke{" "}
-                <span className="bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
+                <span className="inline-block bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text pr-[0.08em] pb-[0.04em] text-transparent">
                   Google Workspace
                 </span>
               </h3>
@@ -960,7 +1016,7 @@ export default function CustomerDashboardHomePage() {
                 </a>
               </div>
             </div>
-            <div className="order-1 lg:order-2 rounded-3xl bg-gradient-to-br from-slate-200 via-sky-100 to-emerald-100 p-6 text-slate-900 space-y-3">
+            <div data-scroll-anim="right" className="scroll-from-right order-1 lg:order-2 rounded-3xl bg-gradient-to-br from-slate-200 via-sky-100 to-emerald-100 p-6 text-slate-900 space-y-3">
               <div className="flex items-center justify-between gap-2 rounded-2xl bg-white p-4 shadow">
                 <div>
                   <strong className="text-xs sm:text-sm">War Room &amp; Konsultasi Klien</strong>
@@ -979,7 +1035,7 @@ export default function CustomerDashboardHomePage() {
 
           {/* Row 3: Zero-Trust Shield */}
           <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div className="flex flex-col items-center justify-center gap-5 rounded-3xl bg-gradient-to-br from-sky-100 via-blue-50 to-cyan-200 p-8 text-slate-900">
+            <div data-scroll-anim="left" className="scroll-from-left flex flex-col items-center justify-center gap-5 rounded-3xl bg-gradient-to-br from-sky-100 via-blue-50 to-cyan-200 p-8 text-slate-900">
               <div className="flex items-center gap-6">
                 <span className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-[#0D1219] font-mono text-xs font-black text-sky-400 shadow-lg">
                   IoT
@@ -998,10 +1054,10 @@ export default function CustomerDashboardHomePage() {
                 <span className="rounded-full bg-white px-3 py-1 shadow-sm">ISO 27001 Ready</span>
               </div>
             </div>
-            <div>
+            <div data-scroll-anim="right" className="scroll-from-right">
               <h3 className="text-3xl font-black leading-tight sm:text-4xl">
                 Keamanan{" "}
-                <span className="bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-300 bg-clip-text text-transparent">
+                <span className="inline-block bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-300 bg-clip-text pr-[0.08em] pb-[0.04em] text-transparent">
                   Zero-Trust
                 </span>{" "}
                 yang siap diaudit kapan saja
@@ -1014,10 +1070,10 @@ export default function CustomerDashboardHomePage() {
 
           {/* Row 4: Organized Tickets/Assets */}
           <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div className="order-2 lg:order-1">
+            <div data-scroll-anim="left" className="scroll-from-left order-2 lg:order-1">
               <h3 className="text-3xl font-black leading-tight sm:text-4xl">
                 Jaga setiap tiket, aset &amp; SLA tetap{" "}
-                <span className="bg-gradient-to-r from-sky-400 via-purple-400 to-amber-300 bg-clip-text text-transparent">
+                <span className="inline-block bg-gradient-to-r from-sky-400 via-purple-400 to-amber-300 bg-clip-text pr-[0.08em] pb-[0.04em] text-transparent">
                   Terorganisir
                 </span>
               </h3>
@@ -1025,7 +1081,7 @@ export default function CustomerDashboardHomePage() {
                 Dari pelacakan tiket 4 tahap, kunci offboarding anti akun hantu, hingga rekap biaya listrik FinOps — semua tersinkron realtime antara Website dan HP Android Anda.
               </p>
             </div>
-            <div className="order-1 lg:order-2 rounded-3xl bg-gradient-to-br from-rose-200 via-orange-100 to-emerald-100 p-6 text-slate-900 space-y-2.5">
+            <div data-scroll-anim="right" className="scroll-from-right order-1 lg:order-2 rounded-3xl bg-gradient-to-br from-rose-200 via-orange-100 to-emerald-100 p-6 text-slate-900 space-y-2.5">
               {[
                 { title: "#INC-2048 • Pemulihan VPN Finance", sub: "Budi IT • Target 11:30 WIB", pill: "Dikerjakan", cls: "bg-blue-100 text-blue-800" },
                 { title: "#AST-LPT-019 • BAST ThinkPad X1", sub: "Tersimpan di Google Docs & Drive", pill: "Terverifikasi", cls: "bg-emerald-100 text-emerald-800" },
@@ -1047,12 +1103,14 @@ export default function CustomerDashboardHomePage() {
       {/* 6. PERFORATED BOARDING-PASS MOBILE APP DOWNLOAD TICKET */}
       <section id="mobile-ticket" className="bg-white px-4 py-16 text-center sm:px-6">
         <div className="mx-auto max-w-4xl">
-          <div className="text-xl font-bold text-slate-500 sm:text-2xl">Kendali IT &amp; IoT di genggaman Anda</div>
-          <h2 className="mt-1 text-3xl font-black tracking-tight sm:text-5xl">
-            Unduh aplikasi <span className="border-b-4 border-[#0D1219] pb-0.5">NusaOps Mobile</span>
-          </h2>
+          <div data-scroll-anim="up" className="scroll-rise">
+            <div className="text-xl font-bold text-slate-500 sm:text-2xl">Kendali IT &amp; IoT di genggaman Anda</div>
+            <h2 className="mt-1 text-3xl font-black tracking-tight sm:text-5xl">
+              Unduh aplikasi <span className="border-b-4 border-[#0D1219] pb-0.5">NusaOps Mobile</span>
+            </h2>
+          </div>
 
-          <div className="mt-10 grid overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-[0_24px_56px_rgba(13,18,25,0.08)] md:grid-cols-12">
+          <div data-scroll-anim="up" className="scroll-scale-up mt-10 grid overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-[0_24px_56px_rgba(13,18,25,0.08)] md:grid-cols-12">
             <div className="flex flex-col justify-between p-7 sm:p-9 md:col-span-8 md:border-r-2 md:border-dashed md:border-slate-300">
               <div className="flex items-center gap-4">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0D1219] via-blue-700 to-cyan-500 text-2xl font-black text-white shadow-lg">
@@ -1133,7 +1191,7 @@ export default function CustomerDashboardHomePage() {
             </div>
           </div>
 
-          <div className="mx-auto my-12 max-w-3xl text-center">
+          <div data-scroll-anim="up" className="scroll-rise mx-auto my-12 max-w-3xl text-center">
             <h2 className="text-3xl font-black leading-tight tracking-tight sm:text-5xl">
               Masa depan operasional IT sudah di sini.
               <br />
